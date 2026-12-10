@@ -3,7 +3,8 @@
 'use client'; // 클라이언트 컴포넌트라고 선언!
 
 import { Product } from '@/types/product';
-import { useCartStore } from '@/store/useCartStore';
+import { useAppDispatch } from '@/store/hooks';
+import { addItem } from '@/store/cartSlice';
 import { ShoppingCart, Star } from 'lucide-react'; // 아이콘 두 개 다 있는지 확인!
 import Link from 'next/link';
 import gsap from 'gsap';
@@ -11,13 +12,15 @@ import gsap from 'gsap';
 
 
 export default function ProductCard({ product }: {product : Product}) {
-    const addItem = useCartStore((state) => state.addItem);
+    // ✅ Zustand: useCartStore((state) => state.addItem)로 함수를 꺼내서 바로 호출
+    //    Redux: dispatch를 꺼내서 dispatch(action) 형태로 "요청"을 보냄
+    const dispatch = useAppDispatch();
 
     // 애니메이션과 기능을 합친 핸들러 함수를 만들면 코드가 더 깔끔해잠
     const handleAddToCart = () =>{
 
         // 장바구니에 아이템 추가 : 타입 에러 해결👉 product 데이터에 quantity: 1을 합쳐서 전달
-        addItem({ ...product, quantity: 1 });
+        dispatch(addItem({ ...product, quantity: 1 }));
 
         //상단 네비바의 카트 아이콘(.cart-badge)을 튕기게 함
         gsap.fromTo(".cart-badge", 

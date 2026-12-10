@@ -1,12 +1,15 @@
 'use client';
 
-import { useCartStore } from "@/store/useCartStore";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { addQuantity, removeQuantity, deleteItem, clearCart } from "@/store/cartSlice";
 import { Plus, Minus, Trash2, ShoppingBag, ArrowLeft, RotateCcw } from "lucide-react";
 import Link from 'next/link';
 
 export default function CartPage() {
-  // 스토어에서 상태와 함수들을 가져옴
-  const { cart, addQuantity, removeQuantity, deleteItem, clearCart } = useCartStore();
+  // ✅ 읽기(useAppSelector)와 바꾸기(useAppDispatch)가 분리됨
+  //    Zustand는 useCartStore() 하나로 state와 함수를 같이 꺼냈음
+  const cart = useAppSelector((state) => state.cart.cart);
+  const dispatch = useAppDispatch();
   
   // 총 결제 금액 계산
   const totalPrice = cart.reduce((acc, item) => acc + item.price * (item.quantity || 0), 0);
@@ -14,7 +17,7 @@ export default function CartPage() {
   // 전체 삭제 핸들러
   const handleClearCart = () => {
     if(confirm("장바구니를 모두 비우시겠습니까? 🗑️")) {
-      clearCart();
+      dispatch(clearCart());
     }
   }
 
@@ -70,14 +73,14 @@ export default function CartPage() {
               {/* 수량 조절 버튼 영역 */}
               <div className="flex items-center border rounded-lg overflow-hidden">
                 <button 
-                  onClick={() => removeQuantity(item.id)} // 👈 마이너스 연결
+                  onClick={() => dispatch(removeQuantity(item.id))} // 👈 마이너스 연결
                   className="p-2 hover:bg-gray-100 transition-colors"
                 >
                   <Minus size={16} />
                 </button>
                 <span className="px-4 font-bold">{item.quantity}</span>
                 <button 
-                  onClick={() => addQuantity(item.id)}    // 👈 플러스 연결
+                  onClick={() => dispatch(addQuantity(item.id))}    // 👈 플러스 연결
                   className="p-2 hover:bg-gray-100 transition-colors"
                 >
                   <Plus size={16} />
@@ -86,7 +89,7 @@ export default function CartPage() {
 
               {/* 삭제 버튼 */}
               <button 
-                onClick={() => deleteItem(item.id)}
+                onClick={() => dispatch(deleteItem(item.id))}
                 className="text-red-400 hover:text-red-600 p-2"
               >
                 <Trash2 size={20} />

@@ -1,6 +1,7 @@
 'use client';
 
-import { useCartStore } from "@/store/useCartStore"; 
+import { useAppDispatch } from "@/store/hooks";
+import { addItem } from "@/store/cartSlice";
 import Link from "next/link";
 import { api } from '@/api/axiosInstance';
 import { use, useEffect, useState } from "react";
@@ -16,8 +17,8 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
     const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState(true);
 
-    // 2. 스토어에서 addItem 가져오기
-    const addItem = useCartStore((state) => state.addItem);
+    // 2. 장바구니 담기 요청을 보낼 dispatch 가져오기
+    const dispatch = useAppDispatch();
     
     useEffect(() => {
         const fetchProduct = async () => {
@@ -98,7 +99,7 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
                     {/* 장바구니 담기 버튼 */}
                     <button 
                         onClick={() => {
-                            addItem({ ...product, quantity: 1 });
+                            dispatch(addItem({ ...product, quantity: 1 }));
                            // alert("장바구니에 담겼습니다! 🛒");
                         }}
                         className="mt-4 flex items-center justify-center gap-3 w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-xl hover:bg-blue-700 active:scale-[0.98] transition-all shadow-xl shadow-blue-100"

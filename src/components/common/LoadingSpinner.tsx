@@ -1,10 +1,10 @@
 'use client';
 
-import { useLoadingStore } from "@/store/useLoadingStore";
+import { useAppSelector } from "@/store/hooks";
 import { Loader2 } from 'lucide-react'; // 아이콘 라이브러리 활용
 
 export default function LoadingSpinner() {
-    const { isLoading } = useLoadingStore();
+    const isLoading = useAppSelector((state) => state.loading.isLoading);
 
     if(!isLoading) return null; // 로딩 중이 아니면 아무것도 안 보여줌
 

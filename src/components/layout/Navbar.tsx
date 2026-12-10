@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { ShoppingCart } from 'lucide-react';
-import { useCartStore } from '@/store/useCartStore';
+import { useAppSelector } from '@/store/hooks';
 
 export default function Navbar() {
-  // 스토어에서 cart 배열을 가져옵니다.
-  const cart = useCartStore((state) => state.cart);
+  // 스토어에서 cart 배열을 가져옵니다. (Redux는 store가 하나라 state.cart(slice).cart(배열)로 접근)
+  const cart = useAppSelector((state) => state.cart.cart);
   
   // 총 개수 계산 (cart가 undefined일 경우를 대비해 기본값 [] 설정)
   const totalItems = (cart || []).reduce((acc, item) => acc + (item.quantity || 0), 0);

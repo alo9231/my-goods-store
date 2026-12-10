@@ -1,5 +1,6 @@
 import axios from "axios";
-import { useLoadingStore } from "@/store/useLoadingStore";
+import { store } from "@/store";
+import { setIsLoading } from "@/store/loadingSlice";
 
 // 1. Axios 인스턴스 생성
 export const api = axios.create({
@@ -9,10 +10,12 @@ export const api = axios.create({
 
 /**
  * 2. 요청 인터셉터 (데이터 요청 직전)
- * - Zustand 스토어를 통해 전역 로딩 상태를 true로 변경함
+ * - Redux 스토어를 통해 전역 로딩 상태를 true로 변경함
+ * - 컴포넌트 밖(훅을 못 쓰는 곳)이라 store.dispatch를 직접 호출
+ *   (Zustand의 useLoadingStore.getState().setIsLoading()과 같은 역할)
  */
 api.interceptors.request.use((config) => {
-  useLoadingStore.getState().setIsLoading(true);
+  store.dispatch(setIsLoading(true));
   return config;
 });
 
@@ -22,11 +25,11 @@ api.interceptors.request.use((config) => {
  */
 api.interceptors.response.use(
   (response) => {
-    useLoadingStore.getState().setIsLoading(false);
+    store.dispatch(setIsLoading(false));
     return response;
   },
   (error) => {
-    useLoadingStore.getState().setIsLoading(false);
+    store.dispatch(setIsLoading(false));
     return Promise.reject(error);
   }
 );

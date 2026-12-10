@@ -3,6 +3,7 @@ import Navbar from "@/components/layout/Navbar";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "@/styles/globals.css";
+import StoreProvider from "@/store/StoreProvider";
 
 
 const geistSans = Geist({
@@ -28,9 +29,12 @@ export default function RootLayout({ children }: {children : React.ReactNode}){
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <LoadingSpinner /> {/* 👈 로딩바임 */}
-        <Navbar />{/* 네비바 추가 */}
-        {children}
+        {/* ✅ Redux store를 쓰는 컴포넌트들을 Provider로 감싸기 */}
+        <StoreProvider>
+          <LoadingSpinner /> {/* 👈 로딩바임 */}
+          <Navbar />{/* 네비바 추가 */}
+          {children}
+        </StoreProvider>
         </body>
     </html>
   );
